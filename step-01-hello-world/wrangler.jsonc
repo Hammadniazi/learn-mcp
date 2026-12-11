@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The Worker's name. It becomes part of the public URL:
+  // https://learn-mcp-step-01.<your-subdomain>.workers.dev/mcp
+  "name": "learn-mcp-step-01",
+  "main": "src/index.ts",
+  // Today's date in UTC. Node.js compatibility is on by default from
+  // 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-10",
+  "observability": { "enabled": true }
+}
