@@ -19,6 +19,7 @@
     "src/**/*.ts",
     "test/**/*.ts",
     "cloudflare.config.ts",
+    "auth.cli.ts",
     "vite.config.ts",
     "vitest.config.ts",
     ".cloudflare/types"

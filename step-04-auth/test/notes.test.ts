@@ -1,58 +1,18 @@
 // Tests for the notes tools, run inside the real Workers runtime with a
 // local KV namespace (the plugin creates it from cloudflare.config.ts).
-import { env, exports } from "cloudflare:workers";
-import { describe, expect, it, vi } from "vitest";
+import { env } from "cloudflare:workers";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { callTool as callToolAs, idFrom, makeUser, worker, rpc as rpcAs, text, type Reply, type TestUser } from "./helpers";
 
-// Every 2026-07-28 request carries its protocol version and the client's
-// capabilities in _meta, because there is no handshake or session.
-const META = {
-  "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-  "io.modelcontextprotocol/clientCapabilities": {},
-  "io.modelcontextprotocol/clientInfo": { name: "vitest", version: "1.0.0" },
-};
+// Since step 04 every call needs a signed-in user's token. The helpers make
+// a user (with a personal company) and send the token on every call.
+let user: TestUser;
+beforeAll(async () => {
+  user = await makeUser("Notes Tester");
+});
 
-type ToolResult = {
-  isError?: boolean;
-  content: { type: string; text: string }[];
-  structuredContent?: Record<string, unknown>;
-};
-type Reply = { id: number; result?: ToolResult; error?: { message: string } };
-
-let nextId = 1;
-
-// cf's generated types don't say the Worker has a default export, so check it
-// once here instead of writing a non-null assertion at every call.
-function worker() {
-  const main = exports.default;
-  if (!main) throw new Error("src/index.ts has no default export");
-  return main;
-}
-
-async function callTool(name: string, args: Record<string, unknown>): Promise<Reply> {
-  return (await rpc("tools/call", { name, arguments: args }, name)) as Reply;
-}
-
-async function rpc(method: string, params: Record<string, unknown>, name?: string): Promise<unknown> {
-  const response = await worker().fetch("http://localhost/mcp", {
-    method: "POST",
-    headers: {
-      // The handler checks Host to block DNS-rebinding attacks; a fetch
-      // inside the test runtime doesn't send one, so we set it.
-      Host: "localhost",
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-      "MCP-Protocol-Version": "2026-07-28",
-      "Mcp-Method": method,
-      ...(name ? { "Mcp-Name": name } : {}),
-    },
-    body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, params: { ...params, _meta: META } }),
-  });
-  expect(response.status).toBe(200);
-  return await response.json();
-}
-
-const text = (reply: Reply) => reply.result?.content[0]?.text ?? "";
-const idFrom = (reply: Reply) => text(reply).match(/n_[0-9a-z]{17}/)?.[0] ?? "";
+const callTool = (name: string, args: Record<string, unknown>) => callToolAs(user, name, args);
+const rpc = (method: string, params: Record<string, unknown>, name?: string) => rpcAs(user, method, params, name);
 
 describe("notes tools", () => {
   it("creates, reads, lists and deletes a note", async () => {
@@ -168,7 +128,7 @@ describe("notes tools", () => {
   });
 
   it("returns 404 outside /mcp", async () => {
-    const response = await worker().fetch("http://localhost/");
+    const response = await worker().fetch("http://localhost:5173/");
     expect(response.status).toBe(404);
   });
 });
@@ -270,9 +230,9 @@ describe("summarize_notes prompt", () => {
   });
 
   it("only builds a message: it saves and reads no notes", async () => {
-    const before = await env.NOTES.list({ prefix: "note:" });
+    const before = await env.NOTES.list({ prefix: `org:${user.orgId}:` });
     await rpc("prompts/get", { name: "summarize_notes" }, "summarize_notes");
-    const after = await env.NOTES.list({ prefix: "note:" });
+    const after = await env.NOTES.list({ prefix: `org:${user.orgId}:` });
     expect(after.keys.length).toBe(before.keys.length);
   });
 });
