@@ -1,14 +1,14 @@
 # Step 05 notes: relational databases and normal forms with Neon
 
 Live server: https://learn-mcp-step-05.hammad-mcp.workers.dev/mcp
-Route: _(keep one: Semester edition / On my own / FDE Hackathon)_
-Hours: in class ___ · at home ___ · total ___
+Route: Semester edition
+Hours: total 3 to 4 (class and home not tracked separately)
 
 *The walkthrough and diagram were drafted by Claude at my request. I check them and rewrite any part I can't explain myself.*
 
 ## What I built and how to run it
 
-_(in my own words, at the end of the step)_
+In step 05, the data is stored in Neon PostgreSQL, a relational database. We can ask Claude about the data, and check how many rows and columns it has. The model doesn't write SQL directly on the database.
 
 | Command | What it does |
 |---|---|
@@ -104,14 +104,14 @@ erDiagram
 
 ## My decisions
 
-_(in my own words)_
+The model picks from ten named questions and doesn't write its own SQL, so it can't read other companies' data.
 
 ## Practice
 
-Practice: _(my answers, before I see the key)_
+Practice: 1 C, 2 C, 3 D, 4 B, 5 A, 6 C, 7 B, 8 D, 9 C, 10 C, 11 D, 12 C, 13 B, 14 B, 15 A
 
 ## Reflection
 
-- What I learned:
-- What was hard, and how I got past it:
-- What I will learn next on my own:
+- **What I learned:** 1NF, 2NF and 3NF, and primary keys and foreign keys.
+- **What was hard, and how I got past it:** the difference between 2NF and 3NF, and the difference between the order number and the key. I got past it by reading about it and spending time on it.
+- **What I will learn next on my own:** I will go through what I did wrong in my answers, the difference between 1NF, 2NF and 3NF, and how SQL queries work.
