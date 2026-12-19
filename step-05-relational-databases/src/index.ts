@@ -18,17 +18,8 @@ import { z } from "zod";
 import { auth } from "./auth";
 import { consentPage, loginPage } from "./pages";
 import { ForbiddenError, resolveCaller, type Caller } from "./identity";
-
-// ---------------------------------------------------------------------------
-// Errors the model can recover from
-// ---------------------------------------------------------------------------
-
-// A tool error is a normal result with isError: true. The model reads the
-// text, so each message says what went wrong AND what to do next. We never
-// throw from a tool: a thrown error gives the model nothing to act on.
-function toolError(message: string) {
-  return { isError: true, content: [{ type: "text" as const, text: message }] };
-}
+import { registerSalesTools } from "./sales-tools";
+import { toolError } from "./tool-error";
 
 // ---------------------------------------------------------------------------
 // The server: a fresh one per request, so concurrent requests share nothing.
@@ -51,6 +42,8 @@ function createServer(ctx: McpRequestContext): McpServer {
   // request. Never taken from tool arguments.
   const caller = callerFrom(ctx);
   const server = new McpServer({ name: "learn-mcp-step-05", version: "0.5.0" });
+
+  registerSalesTools(server, caller);
 
   // Admin-only. It's listed for everyone (hiding a tool doesn't stop a direct
   // call anyway), and the ROLE CHECK below runs on every call. The role was
