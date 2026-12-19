@@ -2,7 +2,7 @@
 // removed member, and a good token.
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { makeUser, mintToken, postMcp, rpc, worker } from "./helpers";
+import { BASE, makeUser, mintToken, postMcp, rpc, worker } from "./helpers";
 import { ORG_CLAIM } from "../src/auth-config";
 
 describe("/mcp requires a valid token", () => {
@@ -49,7 +49,7 @@ describe("/mcp requires a valid token", () => {
   it("serves tools/list with a good token", async () => {
     const user = await makeUser();
     const reply = (await rpc(user, "tools/list", {})) as { result: { tools: { name: string }[] } };
-    expect(reply.result.tools.map((t) => t.name)).toContain("list_notes");
+    expect(reply.result.tools.map((t) => t.name)).toContain("list_company_members");
   });
 });
 
@@ -107,4 +107,9 @@ describe("CORS on /mcp", () => {
     });
     expect(res.status).toBe(403);
   });
+});
+
+it("returns 404 outside /mcp", async () => {
+  const response = await worker().fetch(`${BASE}/`);
+  expect(response.status).toBe(404);
 });

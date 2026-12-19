@@ -1,3 +1,7 @@
 # Copy this file to .dev.vars (git-ignored) and fill in real values.
 # A long random string. Generate one with: openssl rand -base64 32
 BETTER_AUTH_SECRET=replace-with-a-long-random-string
+
+# The Neon connection string of your own dev branch (a secret: it holds a password).
+# Put the step-05 branch's string in .dev.vars.step-05, which is git-ignored too.
+DATABASE_URL=postgresql://user:password@your-endpoint.region.aws.neon.tech/neondb?sslmode=verify-full

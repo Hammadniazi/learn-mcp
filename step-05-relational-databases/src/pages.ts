@@ -65,9 +65,9 @@ const POST_AND_FOLLOW = `
 
 export function loginPage(): Response {
   return page(
-    "Sign in to Stockroom notes",
-    `<h1>Sign in to Stockroom notes</h1>
-     <p class="muted">An AI app wants to connect to your notes. Sign in first.</p>
+    "Sign in to Stockroom",
+    `<h1>Sign in to Stockroom</h1>
+     <p class="muted">An AI app wants to connect to your Stockroom account. Sign in first.</p>
      <form id="form">
        <label id="name-row" hidden>Your name<input id="name" autocomplete="name" maxlength="80"></label>
        <label>Email<input id="email" type="email" required autocomplete="email"></label>
@@ -101,9 +101,9 @@ export function loginPage(): Response {
 
 export function consentPage(): Response {
   return page(
-    "Allow access to your notes?",
-    `<h1>Allow access to your notes?</h1>
-     <p><strong id="client"></strong> wants to use your Stockroom notes as you.</p>
+    "Allow access to your sales data?",
+    `<h1>Allow access to your sales data?</h1>
+     <p><strong id="client"></strong> wants to use Stockroom as you.</p>
      <p class="muted">Permissions asked for: <code id="scopes"></code></p>
      <p class="muted">It will act in your current company, with your role there. You can remove the connection later in the app.</p>
      <button id="allow">Allow</button> <button id="deny">Deny</button>

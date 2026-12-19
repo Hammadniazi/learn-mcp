@@ -1,61 +1,9 @@
-// Each user sees only their own notes, and only admins can list members.
+// Only admins can list members, and only those of their own company.
 // These are the step's most important tests: a leak here fails the step.
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ORG_CLAIM } from "../src/auth-config";
-import { callTool, idFrom, makeUser, mintToken, rpc, text, type TestUser } from "./helpers";
-
-type ResourceReply = { result?: { resources?: { uri: string }[]; contents?: { text: string }[] }; error?: { message: string } };
-
-describe("one user can't reach another user's notes", () => {
-  let alice: TestUser;
-  let bob: TestUser;
-  let aliceNoteId: string;
-
-  beforeAll(async () => {
-    alice = await makeUser("Alice");
-    bob = await makeUser("Bob");
-    const created = await callTool(alice, "create_note", { title: "Alice's secret", body: "Only Alice may read this." });
-    aliceNoteId = idFrom(created);
-    expect(aliceNoteId).not.toBe("");
-  });
-
-  it("stores the note under Alice's company and user", async () => {
-    const stored = await env.NOTES.get(`org:${alice.orgId}:user:${alice.userId}:note:${aliceNoteId}`);
-    expect(stored).not.toBeNull();
-  });
-
-  it("Bob can't read Alice's note, even with its exact ID", async () => {
-    const reply = await callTool(bob, "get_note", { id: aliceNoteId });
-    expect(reply.result?.isError).toBe(true);
-    expect(text(reply)).not.toContain("Only Alice");
-  });
-
-  it("Bob's list doesn't show Alice's note", async () => {
-    const reply = await callTool(bob, "list_notes", {});
-    expect(text(reply)).not.toContain(aliceNoteId);
-  });
-
-  it("Bob can't delete Alice's note, and it survives", async () => {
-    const reply = await callTool(bob, "delete_note", { id: aliceNoteId });
-    expect(reply.result?.isError).toBe(true);
-    const still = await callTool(alice, "get_note", { id: aliceNoteId });
-    expect(text(still)).toContain("Only Alice may read this.");
-  });
-
-  it("Bob can't read or list it as a resource either", async () => {
-    const read = (await rpc(bob, "resources/read", { uri: `note://${aliceNoteId}` }, `note://${aliceNoteId}`)) as ResourceReply;
-    expect(read.error).toBeDefined();
-    expect(JSON.stringify(read)).not.toContain("Only Alice");
-    const listed = (await rpc(bob, "resources/list", {})) as ResourceReply;
-    expect(listed.result?.resources?.some((r) => r.uri === `note://${aliceNoteId}`)).toBe(false);
-  });
-
-  it("Alice still sees her own note", async () => {
-    const reply = await callTool(alice, "list_notes", {});
-    expect(text(reply)).toContain(aliceNoteId);
-  });
-});
+import { callTool, makeUser, mintToken, text, type TestUser } from "./helpers";
 
 describe("list_company_members is for admins only", () => {
   let admin: TestUser;

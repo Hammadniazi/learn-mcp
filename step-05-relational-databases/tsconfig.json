@@ -9,6 +9,7 @@
     "isolatedModules": true,
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "types": [
       "node",
@@ -18,6 +19,7 @@
   "include": [
     "src/**/*.ts",
     "test/**/*.ts",
+    "scripts/**/*.ts",
     "cloudflare.config.ts",
     "auth.cli.ts",
     "vite.config.ts",

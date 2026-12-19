@@ -95,4 +95,3 @@ export async function callTool(user: TestUser, name: string, args: Record<string
 }
 
 export const text = (reply: Reply) => reply.result?.content[0]?.text ?? "";
-export const idFrom = (reply: Reply) => text(reply).match(/n_[0-9a-z]{17}/)?.[0] ?? "";

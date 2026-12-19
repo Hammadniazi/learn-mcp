@@ -13,13 +13,6 @@ export default defineConfig(({ mode }) => ({
 			enabled: true,
 		},
 		env: {
-			// TEMPORARY: step 04's notes namespace, kept only until the notes
-			// tools are replaced by Neon sales data later in step 05. cf dev and
-			// the tests use a local copy, so step 04's live notes are never
-			// touched. Remove this binding before the first step 05 deploy.
-			NOTES: bindings.kv({
-				id: "c4ae89a6db3e48fe9d32fbbf82dc8d26",
-			}),
 			// D1 holds sign-in data only: users, sessions, OAuth clients and
 			// companies (Better Auth's tables). Business data never goes here.
 			// The id is not a secret.
@@ -38,6 +31,11 @@ export default defineConfig(({ mode }) => ({
 			// with `cf workers secrets update BETTER_AUTH_SECRET` for the
 			// deployed Worker, and in the git-ignored .dev.vars locally.
 			BETTER_AUTH_SECRET: bindings.secret(),
+			// The connection string for Neon, the business database. A secret,
+			// because it contains a password: .dev.vars holds the dev branch's,
+			// the deployed Worker gets the step-05 branch's. Step 6 replaces it
+			// with Hyperdrive.
+			DATABASE_URL: bindings.secret(),
 		},
 	},
 }));
