@@ -1,0 +1,112 @@
+# Step 05 notes: relational databases and normal forms with Neon
+
+Live server: _(added after the deploy)_
+Route: _(keep one: Semester edition / On my own / FDE Hackathon)_
+Hours: in class ___ · at home ___ · total ___
+
+*The walkthrough and diagram were drafted by Claude at my request. I check them and rewrite any part I can't explain myself.*
+
+## What I built and how to run it
+
+_(in my own words, at the end of the step)_
+
+| Command | What it does |
+|---|---|
+| `npm test` | Tests against a temporary database on a local Postgres |
+| `npm run db:migrate` | Applies new files in `db/migrations/` to the database in `.dev.vars` (my `dev` branch) |
+| `npm run db:seed -- <company id>` | Copies the demo sales into one company |
+
+Add `.dev.vars.step-05` to the end of a `db:` command to use the `step-05` branch instead.
+
+## The walkthrough: from a spreadsheet to 3NF
+
+The start is `staging.flat_sales` (migration 0001): 224 rows, one per order line. Three things go wrong in it. The queries are in `db/anomalies.sql`.
+
+- **Update anomaly:** Bilal Traders moved city, but only some rows were changed: 22 say Lahore and 6 say Islamabad.
+- **Insert anomaly:** a new product can't be stored until somebody orders it.
+- **Delete anomaly:** deleting order SO-1027 also deletes all we know about a customer, a product and a category.
+
+### 1NF: every cell holds one value (migration 0002)
+
+- **What broke it:** `product_name`, `category`, `unit_price` and `quantity`. Five rows held several products in one cell, like `Basmati Rice 5kg; Laundry Powder 2kg`.
+- **The fix:** one row per product on an order. 224 rows became 229, and price and quantity became real numbers.
+- **The key** is now composite: company + order number + product name.
+
+### 2NF: every column needs the whole key (migration 0003)
+
+- **What broke it:** `order_date` and the customer's name, email and city need only the order number. `category` needs only the product name.
+- **How to test a column:** cover one part of the key. If you can still answer, the column needs only the other part.
+- **The fix:** separate tables for orders (109 rows), products (13) and order items (229). `quantity` and `unit_price` stay on the item, because they need both the order and the product.
+
+### 3NF: no column depends on another non-key column (migration 0004)
+
+- **What broke it:** the customer's name and city on each order. They depend on which customer it is, not on the order.
+- **The fix:** a `customers` table with one row per customer. Each order keeps only `customer_id`.
+- **Bilal Traders' two cities:** the migration keeps the city on the newest order, Islamabad. That is our decision, because the data can't say which city is true.
+- **Categories** would pass 3NF as a text column on products. They have their own table so a name is spelled one way and renamed in one place.
+
+### The copy we keep on purpose
+
+`products.unit_price` is today's price. `order_items.unit_price` is the price on the day of the sale. Sunflower Oil went from 620 to 690 rupees. If old sales used today's price, the past revenue would change every time a price did.
+
+### The company is in every key
+
+Every primary key and foreign key starts with `org_id`. An order can't point at another company's customer, because Postgres looks for a customer with the same `org_id` and refuses the row.
+
+## ER diagram
+
+```mermaid
+erDiagram
+    customers ||--o{ orders : places
+    categories ||--o{ products : groups
+    orders ||--|{ order_items : contains
+    products ||--o{ order_items : "is sold on"
+
+    customers {
+        text org_id PK
+        bigint customer_id PK
+        text name
+        text email "unique in a company"
+        text city
+    }
+    categories {
+        text org_id PK
+        bigint category_id PK
+        text name "unique in a company"
+    }
+    products {
+        text org_id PK, FK
+        bigint product_id PK
+        bigint category_id FK
+        text name "unique in a company"
+        numeric unit_price "today's price"
+    }
+    orders {
+        text org_id PK, FK
+        bigint order_id PK
+        text order_no "unique in a company"
+        bigint customer_id FK
+        date order_date
+    }
+    order_items {
+        text org_id PK, FK
+        bigint order_id PK, FK
+        bigint product_id PK, FK
+        integer quantity
+        numeric unit_price "price when sold"
+    }
+```
+
+## My decisions
+
+_(in my own words)_
+
+## Practice
+
+Practice: _(my answers, before I see the key)_
+
+## Reflection
+
+- What I learned:
+- What was hard, and how I got past it:
+- What I will learn next on my own:
