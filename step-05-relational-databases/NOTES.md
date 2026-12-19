@@ -1,6 +1,6 @@
 # Step 05 notes: relational databases and normal forms with Neon
 
-Live server: _(added after the deploy)_
+Live server: https://learn-mcp-step-05.hammad-mcp.workers.dev/mcp
 Route: _(keep one: Semester edition / On my own / FDE Hackathon)_
 Hours: in class ___ · at home ___ · total ___
 
@@ -96,6 +96,11 @@ erDiagram
         numeric unit_price "price when sold"
     }
 ```
+
+## Testing in the clients (19 December 2026)
+
+- **Claude:** connected with a new account. It described the schema (0 rows, before the demo sales were loaded into my company), then answered three business questions and explained why the spreadsheet gave Bilal Traders two cities. The numbers matched the database. Screenshots: `claude.png` (schema), `claude-2.png` and `claude-3.png` (questions).
+- **ChatGPT:** connected to the same company. It explained the schema with the real row counts (12 customers, 109 orders, 229 order items) and gave the same November answer as Claude: Sialkot Corner Shop, PKR 35,000. Screenshots: `chatgpt.png` (schema) and `chatgpt-2.png` (question).
 
 ## My decisions
 
